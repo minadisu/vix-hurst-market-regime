@@ -2,10 +2,10 @@
 """
 02_strategy_application.py
 
-VIX-Hurst 状态信号的策略应用检验。
+Strategy application of VIX-Hurst regime signals.
 
-定位：论文附加应用，不作为主实证。
-输出：策略绩效表、年度收益、年度最大回撤、净值图、回撤图、仓位图。
+Role: supplementary application; not part of the main empirical analysis.
+Outputs: strategy performance, annual returns, annual maximum drawdowns, NAV, drawdown and position figures.
 """
 
 import os
@@ -15,7 +15,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # ============================================================
-# 0. 参数设置
+# 0. Configuration
 # ============================================================
 
 SPX_PATH = str(Path(__file__).resolve().parents[1] / "data" / "spx.csv")
@@ -29,15 +29,15 @@ TRADING_COST = 0.0005
 Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
 
 # ============================================================
-# 1. 数据与指标函数
+# 1. Data and indicator functions
 # ============================================================
 
 def read_price_file(path, name):
     if not os.path.exists(path):
-        raise FileNotFoundError(f"找不到文件：{path}")
+        raise FileNotFoundError(f"File not found: {path}")
     data = pd.read_csv(path)
     if "Date" not in data.columns:
-        raise ValueError(f"{name} 文件中必须有 Date 列。")
+        raise ValueError(f"{name} must contain a Date column.")
     data["Date"] = pd.to_datetime(data["Date"])
     if "Adj Close" in data.columns:
         price_col = "Adj Close"
@@ -46,7 +46,7 @@ def read_price_file(path, name):
     elif "Price" in data.columns:
         price_col = "Price"
     else:
-        raise ValueError(f"{name} 文件中必须有 Adj Close、Close 或 Price 列。")
+        raise ValueError(f"{name} must contain an Adj Close, Close or Price column.")
     data[price_col] = data[price_col].astype(str).str.replace(",", "", regex=False)
     data[price_col] = pd.to_numeric(data[price_col], errors="coerce")
     s = data.set_index("Date")[price_col].sort_index().dropna()
@@ -105,7 +105,7 @@ def hurst_dfa(x, min_scale=5, max_scale=22, n_scales=8):
     return slope
 
 # ============================================================
-# 2. 构造策略数据
+# 2. Strategy dataset construction
 # ============================================================
 
 def build_strategy_data():
@@ -152,7 +152,7 @@ def build_strategy_data():
     return df
 
 # ============================================================
-# 3. 回测函数
+# 3. Backtesting functions
 # ============================================================
 
 def calculate_strategy_returns(data, position_col, ret_col="spx_ret", cost=0.0005):
@@ -209,7 +209,7 @@ def performance_summary(data, strategy_name, pos_col):
     }
 
 # ============================================================
-# 4. 主程序
+# 4. Main execution
 # ============================================================
 
 def main():
@@ -277,7 +277,7 @@ def main():
 
     bt.to_csv(Path(OUTPUT_DIR) / "strategy_backtest_full_data.csv", encoding="utf-8-sig")
 
-    # 净值图
+    # NAV figure
     plt.figure(figsize=(14, 7))
     for name in strategy_map:
         plt.plot(bt.index, bt[f"{name}_nav"], label=name)
@@ -290,7 +290,7 @@ def main():
     plt.savefig(Path(OUTPUT_DIR) / "Figure5_strategy_nav.png", dpi=300, bbox_inches="tight")
     plt.close()
 
-    # 回撤图
+    # Drawdown figure
     plt.figure(figsize=(14, 7))
     for name in strategy_map:
         nav = bt[f"{name}_nav"]
@@ -305,7 +305,7 @@ def main():
     plt.savefig(Path(OUTPUT_DIR) / "Figure6_strategy_drawdown.png", dpi=300, bbox_inches="tight")
     plt.close()
 
-    # 仓位图
+    # Position figure
     plt.figure(figsize=(14, 6))
     plt.plot(bt.index, bt["pos_B_dynamic"], label="B_Dynamic")
     plt.plot(bt.index, bt["pos_C_risk_control"], label="C_Risk_Control")

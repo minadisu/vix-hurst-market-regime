@@ -1,58 +1,70 @@
 # Identifying Risk-Recovery Regimes in the S&P 500
-### A VIX–Hurst empirical research project | 基于 VIX–Hurst 的标普500风险修复状态识别
+### An Empirical Study of VIX Dynamics and the DFA-Hurst Exponent
 
-**Research status:** Undergraduate research project · preliminary **in-sample** findings · not peer reviewed.  
-**Main study period:** 2000–2024 · **Tool:** Python, pandas, NumPy, SciPy, statsmodels, Matplotlib.
+**Project type:** Undergraduate empirical research  
+**Sample period:** 2000–2024  
+**Status:** Preliminary, in-sample analysis; not peer reviewed  
+**Tools:** Python, pandas, NumPy, SciPy, statsmodels, Matplotlib
 
 ## Overview
 
-This project studies whether the **DFA-Hurst exponent of daily changes in log(VIX)** offers incremental information about potential risk-recovery regimes in the S&P 500, beyond conventional market indicators and VIX-level/directional measures. The aim is **risk-state identification**, not market-bottom prediction or a claim of profitable trading.
+This project examines whether the persistence of changes in option-implied volatility contains information about equity-market risk conditions beyond conventional market and VIX indicators. A rolling detrended fluctuation analysis (DFA) exponent is estimated from daily changes in log(VIX), then combined with S&P 500 trend and VIX-state variables to identify conditional market regimes.
+
+The objective is **risk-state identification**, not precise market-bottom prediction or a claim of a profitable trading strategy.
 
 ## Research design
 
-- **State variables:** S&P 500 vs. 200-day moving average; VIX vs. its rolling 252-day 80th percentile; 5-day change in VIX. 
-- **Volatility persistence:** Rolling DFA-Hurst of Δlog(VIX), with 45/60/90/120-trading-day windows; 90 days is the main specification.
-- **Core composite state:** Bear market + elevated VIX + falling VIX + Hurst(90d) > 0.5. 
-- **Evaluation:** Forward 22/60-trading-day outcomes; nested models M1 (market), M2 (+ VIX), M3 (+ Hurst); supplementary allocation backtests and GLD/GVZ–USO/OVX analyses. 
-## Selected findings (in sample) 
+- **Equity-market state:** S&P 500 level relative to its 200-day moving average.
+- **VIX state:** VIX relative to its trailing 252-day 80th percentile, together with its five-day change.
+- **Volatility persistence:** Rolling DFA exponent of Δlog(VIX), estimated over 45-, 60-, 90- and 120-trading-day windows. The 90-day window is the main specification.
+- **Composite state:** S&P 500 below its 200-day moving average, VIX above its trailing 252-day 80th percentile, VIX falling over five days, and the 90-day DFA exponent above 0.5.
+- **Evaluation:** Forward 22- and 60-trading-day outcomes; nested regression models (M1: market controls; M2: market controls plus VIX measures; M3: M2 plus VIX-Hurst terms); supplementary allocation and cross-asset analyses.
+
+## Selected in-sample findings
+
 | Evidence | Reported result |
 |---|---|
-| Bear-sample 60-day S&P 500 forward returns | Adjusted R²: **11.01% (M2) → 17.55% (M3)** (+6.54 percentage points) |
-| Composite signal frequency | **170 days (2.84%)** for high-and-falling VIX + high Hurst |
-| Illustrative dynamic-allocation strategy | Annual return **3.91%**, annual volatility **10.83%**, max drawdown **−34.43%**; buy-and-hold: **6.43%**, **19.29%**, **−56.78%** |
+| Bear-market regression, 60-day forward S&P 500 returns | Adjusted R² rises from **11.01% (M2)** to **17.55% (M3)** |
+| Composite high-and-falling-VIX/high-Hurst state | **170 observations (2.84%)** |
+| Mean 60-day forward log return on the composite-signal days | **5.15%**, compared with **−0.62%** on other bear-market days |
+| Mean 60-day forward log return for the high-and-rising-VIX/high-Hurst state | **5.18%** |
 
-These are descriptive and **in-sample** results from the supplied outputs; they do **not** demonstrate out-of-sample incremental forecasting, a causal effect, or executable investment performance. The group comparison is against other bearish observations rather than a matched low-Hurst control.
+The two composite states have similar mean forward returns (5.15% and 5.18%). The descriptive comparison therefore does **not** establish that a falling VIX signal outperforms a rising VIX signal. The comparison with other bear-market days is also not a matched high- versus low-Hurst test, and the forward-return observations overlap.
 
-## Visual highlights
+## Illustrative allocation exercise
 
-**Figure 1. Market conditions and signals**
+The reported dynamic-allocation backtest has an annualized return of **3.91%**, annualized volatility of **10.83%**, and maximum drawdown of **−34.43%**. The buy-and-hold benchmark reports **6.43%**, **19.29%**, and **−56.78%**, respectively. The lower volatility coincides with lower return and lower average market exposure; these results do not demonstrate alpha or out-of-sample investability.
 
-<img src="results/figures/Figure1_spx_vix_hurst_signals.png" alt="S&P 500, VIX, DFA-Hurst and composite signals" width="760">
+## Selected figures
 
-**Figure 4. Nested-model AIC comparison (in sample)**
+**Figure 1. S&P 500, VIX, DFA-Hurst estimates and composite signals**
 
-<img src="results/figures/Figure4_model_aic_comparison_60d.png" alt="In-sample AIC comparison for full and bear-market subsamples" width="760">
+<img src="results/figures/Figure1_spx_vix_hurst_signals.png" alt="S&P 500, VIX, DFA-Hurst estimates and composite signals" width="760">
 
-**Figure 6. Strategy drawdowns (illustrative)**
+**Figure 4. Nested-model AIC comparison**
 
-<img src="results/figures/Figure6_strategy_drawdown.png" alt="Illustrative buy-and-hold and dynamic strategy drawdowns" width="760">
+<img src="results/figures/Figure4_model_aic_comparison_60d.png" alt="In-sample AIC comparison for the full sample and bear-market subsample" width="760">
 
-[All nine figures](results/figures/) · [All seven tables](results/tables/)
+**Figure 6. Illustrative strategy drawdowns**
 
-## Repository guide 
+<img src="results/figures/Figure6_strategy_drawdown.png" alt="Buy-and-hold and dynamic-allocation strategy drawdowns" width="760">
 
-| Directory | Contents |
+[All nine figures](results/figures/) · [All seven result tables](results/tables/)
+
+## Repository structure
+
+| Path | Contents |
 |---|---|
-| [`src/`](src/) | Three research scripts: main empirical analysis, strategy application and optional gold/oil extension |
-| [`results/figures/`](results/figures/) | Nine original output charts |
-| [`results/tables/`](results/tables/) | Seven reported tables in CSV |
-| [`data/`](data/) | Supplied price and volatility-index CSVs |
-| [`docs/research-summary.md`](docs/research-summary.md) | Bilingual standalone research brief; no thesis PDF |
-| [`docs/reproducibility.md`](docs/reproducibility.md) | Setup, data dependencies, and checks still required |
+| [`src/`](src/) | Main empirical analysis, supplementary strategy application, and optional gold/oil extension |
+| [`results/figures/`](results/figures/) | Nine reported research figures |
+| [`results/tables/`](results/tables/) | Seven reported result tables in CSV format |
+| [`data/`](data/) | Input price and volatility-index data; review the data notes before redistribution |
+| [`docs/research-summary.md`](docs/research-summary.md) | Standalone English research brief |
+| [`docs/reproducibility.md`](docs/reproducibility.md) | Environment, data dependencies, execution instructions, and verification status |
 
-## Quick start
+## Running the scripts
 
-Requires Python with internet access to retrieve `VIXCLS`, `GVZCLS`, and `OVXCLS` from FRED.
+Python 3 is required. The scripts retrieve VIXCLS, GVZCLS and OVXCLS from FRED and therefore require an internet connection.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -61,12 +73,15 @@ python src/02_strategy_application.py
 python src/03_gold_oil_extension_optional.py
 ```
 
-Generated files are written to `outputs/` (excluded from Git). 
+Generated files are written to `outputs/`, which is excluded from Git. Previously reported tables and figures are stored under `results/`.
 
-## Limitations & sharing 
+## Limitations
 
-- The uploaded scripts and output tables have **not** been independently verified by a full end-to-end rerun; out-of-sample validation remains pending. 
-- Overlapping 22/60-day outcomes affect inference. OLS uses HAC covariance; descriptive group tests still use ordinary Welch tests. 
-- The forward `mdd_fwd` metric measures the minimum return **from the signal date**, not standard peak-to-trough drawdown.
-- The full thesis is intentionally not distributed here. Before any public release, verify data-redistribution permissions and the target journal's policies. 
-This repository is a research record, **not investment advice**. 
+- The reported results are in-sample. A chronological out-of-sample evaluation has not been completed.
+- The forward 22- and 60-day outcomes overlap. The regression specifications use HAC covariance, but the reported descriptive group tests use ordinary Welch tests and do not fully address serial dependence.
+- The composite-signal comparison does not isolate the incremental contribution of Hurst. A conditional comparison of Hurst-above-0.5 and Hurst-at-or-below-0.5 observations within the same bear/high-VIX/falling-VIX state is still needed.
+- The variable `mdd_fwd` measures the minimum future return relative to the signal-date price; it is not the conventional peak-to-trough maximum drawdown.
+- Strategy results depend on exposure rules, transaction-cost assumptions and benchmark comparability. They should be treated as illustrative rather than as evidence of a deployable strategy.
+- The supplied input data and their redistribution permissions have not been independently verified. See [Data](data/README.md) and the [reproducibility guide](docs/reproducibility.md).
+
+This repository documents an empirical research project and is not investment advice.

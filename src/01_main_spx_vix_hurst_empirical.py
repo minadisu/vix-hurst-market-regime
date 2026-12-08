@@ -2,14 +2,14 @@
 """
 01_main_spx_vix_hurst_empirical.py
 
-S&P 500 熊市修复阶段识别：传统市场变量 + VIX变量 + VIX-Hurst变量。
+Identifying S&P 500 risk-recovery regimes using traditional market variables, VIX measures and VIX-Hurst variables.
 
-运行前准备：
-1. 将 spx.csv 放在 SPX_PATH 指定位置；
-2. 代码会自动从 FRED 下载 VIXCLS；
-3. 输出结果会保存在 OUTPUT_DIR 下，包括论文表格和图片。
+Prerequisites:
+1. Place spx.csv at the path specified by SPX_PATH.
+2. The script downloads VIXCLS from FRED.
+3. Tables and figures are saved under OUTPUT_DIR.
 
-核心输出：
+Main outputs:
 - Table1_hurst_descriptive.csv
 - Table2_signal_summary.csv
 - Table3_group_test_core.csv
@@ -31,7 +31,7 @@ from scipy import stats
 import statsmodels.api as sm
 
 # ============================================================
-# 0. 参数设置
+# 0. Configuration
 # ============================================================
 
 SPX_PATH = str(Path(__file__).resolve().parents[1] / "data" / "spx.csv")
@@ -47,17 +47,17 @@ ROUND_DIGITS = 4
 Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
 
 # ============================================================
-# 1. 数据读取函数
+# 1. Data loading functions
 # ============================================================
 
 def read_price_file(path, name):
     if not os.path.exists(path):
-        raise FileNotFoundError(f"找不到文件：{path}")
+        raise FileNotFoundError(f"File not found: {path}")
 
     data = pd.read_csv(path)
 
     if "Date" not in data.columns:
-        raise ValueError(f"{name} 文件中必须有 Date 列。")
+        raise ValueError(f"{name} must contain a Date column.")
 
     data["Date"] = pd.to_datetime(data["Date"])
 
@@ -68,7 +68,7 @@ def read_price_file(path, name):
     elif "Price" in data.columns:
         price_col = "Price"
     else:
-        raise ValueError(f"{name} 文件中必须有 Adj Close、Close 或 Price 列。")
+        raise ValueError(f"{name} must contain an Adj Close, Close or Price column.")
 
     data[price_col] = (
         data[price_col]
@@ -97,10 +97,10 @@ def read_fred_series(series_id, name, start_date, end_date):
     elif "DATE" in data.columns:
         date_col = "DATE"
     else:
-        raise ValueError(f"{series_id} 数据中找不到日期列。")
+        raise ValueError(f"{series_id} data do not contain a recognized date column.")
 
     if series_id not in data.columns:
-        raise ValueError(f"{series_id} 数据中找不到数值列。")
+        raise ValueError(f"{series_id} data do not contain the requested value column.")
 
     data[date_col] = pd.to_datetime(data[date_col])
     data[series_id] = pd.to_numeric(data[series_id], errors="coerce")
@@ -111,7 +111,7 @@ def read_fred_series(series_id, name, start_date, end_date):
     return s
 
 # ============================================================
-# 2. 指标函数
+# 2. Indicator functions
 # ============================================================
 
 def hurst_dfa(x, min_scale=5, max_scale=22, n_scales=8):
@@ -176,7 +176,7 @@ def future_max_drawdown(prices, window):
     return pd.Series(result, index=prices.index)
 
 # ============================================================
-# 3. 构造数据集
+# 3. Dataset construction
 # ============================================================
 
 def build_dataset():
@@ -185,7 +185,7 @@ def build_dataset():
 
     df = pd.concat([spx, vix], axis=1, sort=True).dropna()
 
-    # 基础收益与未来变量
+    # Returns and forward-looking variables
     df["spx_ret"] = np.log(df["spx"] / df["spx"].shift(1))
     df["vix_ret"] = np.log(df["vix"] / df["vix"].shift(1))
 
@@ -195,7 +195,7 @@ def build_dataset():
         df[f"rv_fwd_{k}d"] = df["spx_ret"].shift(-k).rolling(k).std() * np.sqrt(252)
         df[f"mdd_fwd_{k}d"] = future_max_drawdown(df["spx"], k)
 
-    # 第一层：传统市场变量
+    # Layer 1: Traditional market variables
     df["ret_1m"] = np.log(df["spx"] / df["spx"].shift(22))
     df["ret_3m"] = np.log(df["spx"] / df["spx"].shift(63))
     df["ret_6m"] = np.log(df["spx"] / df["spx"].shift(126))
@@ -212,7 +212,7 @@ def build_dataset():
     df["rolling_peak_6m"] = df["spx"].rolling(126).max()
     df["drawdown_from_6m_peak"] = df["spx"] / df["rolling_peak_6m"] - 1
 
-    # 第二层：VIX变量
+    # Layer 2: VIX variables
     df["log_vix"] = np.log(df["vix"])
     df["dlog_vix"] = df["log_vix"].diff()
     df["vix_change_5d"] = np.log(df["vix"] / df["vix"].shift(5))
@@ -229,7 +229,7 @@ def build_dataset():
     df["vix_high_down"] = ((df["vix_high"] == 1) & (df["vix_down_5d"] == 1)).astype(int)
     df["vix_high_up"] = ((df["vix_high"] == 1) & (df["vix_up_5d"] == 1)).astype(int)
 
-    # 第三层：VIX-Hurst变量
+    # Layer 3: VIX-Hurst variables
     df["hurst_dfa_ret_45"] = df["dlog_vix"].rolling(45).apply(
         lambda x: hurst_dfa(x, min_scale=4, max_scale=12, n_scales=6), raw=False
     )
@@ -248,7 +248,7 @@ def build_dataset():
     df["hurst_change_5d"] = df["hurst_main"] - df["hurst_main"].shift(5)
     df["hurst_decline"] = (df["hurst_change_5d"] < 0).astype(int)
 
-    # 核心组合信号
+    # Composite signals
     df["bear_vix_high_down_hhigh"] = (
         (df["bear"] == 1) &
         (df["vix_high"] == 1) &
@@ -272,7 +272,7 @@ def build_dataset():
         (df["hurst_high_05"] == 1)
     ).astype(int)
 
-    # 修复状态目标变量
+    # Risk-recovery outcome variables
     for k in FORWARD_WINDOWS:
         df[f"recovery_loose_{k}d"] = (
             (df[f"spx_fwd_ret_{k}d"] > 0) &
@@ -292,7 +292,7 @@ def build_dataset():
     return df, test_df
 
 # ============================================================
-# 4. 分组检验与回归
+# 4. Group tests and regressions
 # ============================================================
 
 def group_test(data, signal_col, y_col, control_state=None):
@@ -335,7 +335,7 @@ def run_ols_model(data, y_col, x_cols, hac_lags):
     return model
 
 # ============================================================
-# 5. 表格输出
+# 5. Table outputs
 # ============================================================
 
 def save_table(df, filename, round_digits=ROUND_DIGITS):
@@ -346,7 +346,7 @@ def save_table(df, filename, round_digits=ROUND_DIGITS):
 
 
 def make_tables(test_df):
-    # 表1：Hurst描述性统计
+    # Table 1: Hurst descriptive statistics
     hurst_cols = ["hurst_dfa_ret_45", "hurst_dfa_ret_60", "hurst_dfa_ret_90", "hurst_dfa_ret_120"]
     rows = []
     for col in hurst_cols:
@@ -362,7 +362,7 @@ def make_tables(test_df):
     table1 = pd.DataFrame(rows)
     save_table(table1, "Table1_hurst_descriptive.csv")
 
-    # 表2：核心信号统计
+    # Table 2: Composite-signal summary
     signal_cols = [
         "vix_high_down", "vix_high_up", "bear_vix_high_down_hhigh",
         "bear_vix_high_up_hhigh", "vix_high_down_hhigh", "vix_high_up_hhigh"
@@ -381,7 +381,7 @@ def make_tables(test_df):
     table2 = pd.DataFrame(rows)
     save_table(table2, "Table2_signal_summary.csv")
 
-    # 表3：核心分组检验
+    # Table 3: Composite-signal group tests
     group_targets = []
     for k in FORWARD_WINDOWS:
         group_targets.extend([
@@ -405,7 +405,7 @@ def make_tables(test_df):
     table3 = group_table[group_table["signal"].isin(core_signals) & group_table["target"].isin(core_targets)].copy()
     save_table(table3, "Table3_group_test_core.csv")
 
-    # OLS模型设定
+    # OLS model specifications
     traditional_vars = [
         "ret_1m", "ret_3m", "ret_6m", "rv_1m", "rv_3m", "ma200_gap", "ma50_gap",
         "drawdown_from_3m_peak", "drawdown_from_6m_peak", "bear"
@@ -479,7 +479,7 @@ def make_tables(test_df):
 
     sig_coef = pd.concat([hurst_coef_full, hurst_coef_bear], axis=0, ignore_index=True)
     sig_coef = sig_coef[sig_coef["p_value"] < 0.05].copy()
-    # 论文表只保留核心变量，避免过长
+    # Retain core variables in the reported table for readability
     core_hurst_vars = [
         "hurst_main", "hurst_change_5d", "hurst_high_05",
         "bear_vix_high_down_hhigh", "bear_vix_high_up_hhigh"
@@ -494,7 +494,7 @@ def make_tables(test_df):
     }
 
 # ============================================================
-# 6. 图片输出
+# 6. Figure outputs
 # ============================================================
 
 def save_fig(path):
@@ -577,7 +577,7 @@ def make_figures(test_df, tables):
     save_fig("Figure4_model_aic_comparison_60d.png")
 
 # ============================================================
-# 7. 主程序
+# 7. Main execution
 # ============================================================
 
 def main():
