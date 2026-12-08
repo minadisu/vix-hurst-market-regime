@@ -2,12 +2,12 @@
 """
 03_gold_oil_extension_optional.py
 
-黄金、原油扩展检验。该文件为可选附录，不作为主论文实证。
+Gold and oil extension tests. This optional script is supplementary and is not part of the main empirical analysis.
 
 Gold: GLD + GVZCLS
 Oil : USO + OVXCLS
 
-输出：
+Outputs:
 - Appendix_gold_oil_signal_summary.csv
 - Appendix_gold_oil_group_test.csv
 - Appendix_gold_oil_strategy_performance.csv
@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 from scipy import stats
 
 # ============================================================
-# 0. 参数设置
+# 0. Configuration
 # ============================================================
 
 GLD_PATH = str(Path(__file__).resolve().parents[1] / "data" / "GLD.csv")
@@ -38,15 +38,15 @@ TRADING_COST = 0.0005
 Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
 
 # ============================================================
-# 1. 数据函数
+# 1. Data functions
 # ============================================================
 
 def read_price_file(path, name):
     if not os.path.exists(path):
-        raise FileNotFoundError(f"找不到文件：{path}")
+        raise FileNotFoundError(f"File not found: {path}")
     data = pd.read_csv(path)
     if "Date" not in data.columns:
-        raise ValueError(f"{name} 文件中必须有 Date 列。")
+        raise ValueError(f"{name} must contain a Date column.")
     data["Date"] = pd.to_datetime(data["Date"])
     if "Adj Close" in data.columns:
         price_col = "Adj Close"
@@ -55,7 +55,7 @@ def read_price_file(path, name):
     elif "Price" in data.columns:
         price_col = "Price"
     else:
-        raise ValueError(f"{name} 文件中必须有 Adj Close、Close 或 Price 列。")
+        raise ValueError(f"{name} must contain an Adj Close, Close or Price column.")
     data[price_col] = data[price_col].astype(str).str.replace(",", "", regex=False)
     data[price_col] = pd.to_numeric(data[price_col], errors="coerce")
     s = data.set_index("Date")[price_col].sort_index().dropna()
@@ -127,7 +127,7 @@ def future_max_drawdown(prices, window):
     return pd.Series(result, index=prices.index)
 
 # ============================================================
-# 2. 构造单资产数据
+# 2. Single-asset dataset construction
 # ============================================================
 
 def build_asset_dataset(price, iv, asset_name):
@@ -188,7 +188,7 @@ def group_test(data, signal_col, y_col):
     }
 
 # ============================================================
-# 3. 回测函数
+# 3. Backtesting functions
 # ============================================================
 
 def calculate_strategy_returns(data, position_col, ret_col="ret", cost=0.0005):
@@ -251,7 +251,7 @@ def run_asset_backtest(df, asset_name):
     return bt, pd.DataFrame(rows)
 
 # ============================================================
-# 4. 主程序
+# 4. Main execution
 # ============================================================
 
 def main():
