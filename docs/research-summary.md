@@ -1,46 +1,47 @@
 # Research Brief
 
 **Title:** *Identifying Risk-Recovery Regimes in the S&P 500 with VIX Dynamics and the DFA-Hurst Exponent*  
-**Status:** Preliminary undergraduate empirical research; not a published or peer-reviewed paper.
+**Status:** Preliminary undergraduate empirical research; not published or peer reviewed.
 
 ## Abstract
 
-**English.** This study examines whether the persistence of changes in option-implied volatility provides incremental information about equity-market risk recovery. We estimate a rolling detrended fluctuation analysis (DFA) exponent on daily changes in log(VIX), with a 90-trading-day main window, and combine it with S&P 500 trend and VIX-state indicators. Using daily observations in 2000–2024, the research explores conditional signals, forward 22- and 60-trading-day market outcomes, and nested regression specifications. In the bear-market subsample, reported adjusted R² for 60-day forward S&P 500 returns increases from 11.01% under traditional-plus-VIX controls (M2) to 17.55% when VIX-Hurst variables are added (M3). Supplementary allocation and cross-asset exercises illustrate possible applications but do not validate a tradable forecasting rule. Results remain in sample and require more stringent dependence-aware inference and out-of-sample testing.
+This study examines whether the persistence of changes in option-implied volatility provides incremental information about equity-market risk conditions. A rolling detrended fluctuation analysis (DFA) exponent is estimated from daily changes in log(VIX), using a 90-trading-day main window, and combined with S&P 500 trend and VIX-state indicators. Using daily observations from 2000 to 2024, the analysis evaluates conditional signals, forward 22- and 60-trading-day outcomes, and nested regression specifications. In the bear-market subsample, the adjusted R² for 60-day forward S&P 500 returns rises from 11.01% in the market-and-VIX specification (M2) to 17.55% after adding VIX-Hurst terms (M3). Supplementary allocation and cross-asset exercises illustrate possible applications but do not validate a tradable forecasting rule. The findings are in-sample and require dependence-aware inference and out-of-sample testing.
 
 ## Research question
 
-Does a measure of **volatility persistence** add information beyond conventional equity-market and VIX level/direction variables *conditional on weak equity-market states*? The study is **not** designed as a universal bottom-finding model.
+Does a measure of **volatility persistence** add information beyond conventional equity-market and VIX level/direction variables, conditional on weak equity-market states? The study is not designed as a universal market-bottom prediction model.
 
-## Data & model design 
+## Data and model design
 
 | Component | Specification |
 |---|---|
-| Main period | 2000–2024 daily observations |
-| Equity series | S&P 500 price level; returns, moving-average gaps, trailing volatility and drawdowns |
-| Volatility series | VIX level, rolling quantiles and 5/22-day changes |
-| Persistence | DFA slope on Δlog(VIX), 45/60/90/120-day rolling windows; main 90-day |
-| Core regime | S&P 500 < MA200; VIX > trailing 252-day Q80; VIX 5-day change < 0; Hurst(90d) > 0.5 |
-| Outcomes | 22/60-day forward returns, VIX changes, realized volatility, downside-path measure, recovery classifications |
-| Nested models | M1: market factors; M2: M1 + VIX measures; M3: M2 + VIX-Hurst terms |
+| Main period | Daily observations, 2000–2024 |
+| Equity series | S&P 500 price level, returns, moving-average gaps, trailing volatility and drawdowns |
+| Volatility series | VIX level, rolling quantiles, and five-/22-day changes |
+| Persistence measure | DFA slope of Δlog(VIX), using rolling 45-/60-/90-/120-day windows; 90 days is the main specification |
+| Composite state | S&P 500 below MA200; VIX above its trailing 252-day 80th percentile; five-day VIX change below zero; Hurst(90d) above 0.5 |
+| Outcomes | Forward 22-/60-day returns, VIX changes, realized volatility, downside-path measure, and recovery classifications |
+| Nested models | M1: market controls; M2: M1 plus VIX measures; M3: M2 plus VIX-Hurst terms |
 
-The `mdd_fwd` variable in the supplied scripts measures the *minimum future return relative to the starting price*; it is not the standard peak-to-trough maximum drawdown.
+The `mdd_fwd` variable in the scripts measures the *minimum future return relative to the starting price*. It is not the conventional peak-to-trough maximum drawdown.
 
 ## Selected results
 
-1. **Hurst distribution:** The reported 90-day DFA-Hurst mean is **0.5402** across 5,978 retained observations; **64.84%** exceed 0.5.
-2. **Core state frequency:** The bear/high-VIX/falling-VIX/high-Hurst state occurs on **170 days (2.84%)**; the high/rising-VIX counterpart occurs on **225 days (3.76%)**. 
-3. **Nested model fit:** In the bear subsample, 60-day forward equity returns have adjusted R² of **11.01% for M2** and **17.55% for M3**; AIC improves from **−2881.91** to **−3008.35**. 
-4. **Descriptive group differences:** The core signal's reported mean 60-day forward log return is **5.15%**, compared with **−0.62%** for *other bear-market days*. This comparison is **not a matched high- versus low-Hurst experiment** and uses overlapping observations.
-5. **Application illustration / 应用示例:** The dynamic strategy has a reported annualized return of **3.91%**, volatility of **10.83%** and maximum drawdown of **−34.43%**, versus buy-and-hold **6.43%**, **19.29%**, and **−56.78%**. The lower volatility comes alongside lower return/exposure; this is not evidence of alpha.
-See [reported tables](../results/tables/) and [nine figures](../results/figures/).
+1. **Hurst distribution:** The reported 90-day DFA-Hurst mean is **0.5402** across 5,978 retained observations; **64.84%** of estimates exceed 0.5.
+2. **Composite-state frequency:** The bear/high-VIX/falling-VIX/high-Hurst state occurs on **170 days (2.84%)**. The bear/high-VIX/rising-VIX/high-Hurst state occurs on **225 days (3.76%)**.
+3. **Nested-model fit:** In the bear-market subsample, adjusted R² for 60-day forward S&P 500 returns is **11.01% for M2** and **17.55% for M3**. AIC changes from **−2881.91** to **−3008.35**.
+4. **Descriptive group differences:** The composite high-and-falling-VIX/high-Hurst signal has a reported mean 60-day forward log return of **5.15%**, compared with **−0.62%** for other bear-market observations. The corresponding high-and-rising-VIX/high-Hurst signal has a mean of **5.18%**. Thus, the reported means do not show a meaningful advantage for the falling-VIX state over the rising-VIX state. These are descriptive comparisons with overlapping forward windows, not matched Hurst-group tests.
+5. **Allocation illustration:** The dynamic strategy reports an annualized return of **3.91%**, annualized volatility of **10.83%**, and maximum drawdown of **−34.43%**, versus **6.43%**, **19.29%**, and **−56.78%** for buy-and-hold. Lower volatility is accompanied by lower return and lower average exposure; this is not evidence of alpha.
 
-## Interpretation & next checks 
+See the [reported tables](../results/tables/) and [nine figures](../results/figures/).
 
-The main contribution is a **conditional state-identification question** and a structured M1–M3 empirical comparison. Limitations are substantive, not simply presentation details:
+## Interpretation and further work
 
-- Compare **Hurst > 0.5 vs. Hurst ≤ 0.5** within the *same* bear/high-VIX/falling-VIX state to isolate incremental Hurst information.
-- Account for serial dependence and overlapping future windows (HAC/event-level tests/block bootstrap, as appropriate). OLS employs HAC, but the reported Welch group tests do not. 
-- Implement chronologically separated out-of-sample evaluation and stronger benchmark models; avoid tuning thresholds on the full test set.
-- Test alternate Hurst windows/estimators and practical assumptions; distinguish downside relative to signal price from peak-to-trough drawdown. 
+The project evaluates a conditional state-identification question and compares nested M1–M3 specifications. The results should be interpreted cautiously. The following checks are important:
 
-**No full thesis PDF is provided here.** This is a standalone research overview linked to code and reported outputs, not a substitute for journal review. 
+- Compare **Hurst > 0.5** with **Hurst ≤ 0.5** within the same bear/high-VIX/falling-VIX state to isolate the incremental information associated with Hurst.
+- Account for serial dependence and overlapping forward windows using suitable HAC/event-level procedures or block bootstrap methods. The reported OLS regressions use HAC covariance, but the reported Welch group tests do not.
+- Conduct chronologically separated out-of-sample evaluation with stronger benchmark models; avoid selecting thresholds using the full evaluation sample.
+- Test alternative Hurst windows and estimators, and distinguish downside relative to the signal-date price from conventional peak-to-trough drawdown.
+
+This brief is a standalone overview linked to the research code and reported outputs. It is not a substitute for peer review.
